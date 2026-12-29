@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Три кадра — рекомендации по трём любимым фильмам</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0d0b; --panel:#151210; --panel2:#1a1613; --line:#2b2620; --line2:#3a3229;
+    --ink:#ece4d6; --dim:#a39784; --accent:#e0492c; --amber:#d9a441;
+    --mono:'JetBrains Mono',monospace; --osw:'Oswald',sans-serif; --sans:'Golos Text',sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  ::selection{background:var(--accent); color:var(--bg)}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55;}
+  .wrap{max-width:1240px; margin:0 auto; padding:0 28px}
+
+  header{border-bottom:1px solid var(--line)}
+  .topline{display:flex; justify-content:space-between; align-items:center; gap:16px; font-family:var(--mono); font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); padding:12px 0; border-bottom:1px solid var(--line); flex-wrap:wrap}
+  .key-btn{background:none; border:1px solid var(--line2); color:var(--dim); font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase; padding:3px 8px; cursor:pointer; transition:.2s}
+  .key-btn:hover{color:var(--ink); border-color:var(--accent)}
+  .brand-row{padding:34px 0 30px; display:flex; align-items:flex-end; justify-content:space-between; gap:32px; flex-wrap:wrap}
+  h1{font-family:var(--osw); font-weight:700; font-size:clamp(42px,6vw,68px); line-height:.95; letter-spacing:.02em; display:flex; align-items:center; gap:14px}
+  h1 .mark{width:14px; height:.72em; background:var(--accent); display:inline-block; transform:translateY(.06em)}
+  .tagline{max-width:380px; color:var(--dim); font-size:14px; border-left:2px solid var(--accent); padding-left:14px}
+
+  .key-bar{background:var(--panel2); border-bottom:1px solid var(--line2); padding:14px 0; display:none}
+  .key-bar.open{display:block}
+  .key-bar-in{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  .key-bar label{font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--amber)}
+  .key-bar input{flex:1; min-width:240px; background:var(--bg); border:1px solid var(--line2); color:var(--ink); font-family:var(--mono); font-size:12.5px; padding:8px 12px; outline:none}
+  .key-bar input:focus{border-color:var(--accent)}
+  .key-bar .save-k{background:var(--accent); color:#160907; border:none; font-family:var(--osw); font-weight:600; font-size:13px; letter-spacing:.12em; text-transform:uppercase; padding:9px 16px; cursor:pointer}
+  .key-bar small{width:100%; font-size:12px; color:var(--dim)}
+  .key-bar a{color:var(--amber); text-decoration:none; border-bottom:1px dashed var(--amber)}
+
+  main{display:grid; grid-template-columns:408px 1fr; align-items:start}
+  .picker{border-right:1px solid var(--line); padding:30px 32px 40px 0}
+  .results{padding:30px 0 56px 36px; min-height:640px}
+  .sec-label{font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--dim); margin-bottom:14px}
+  .sec-label b{color:var(--accent); font-weight:500}
+
+  .slot{position:relative; background:var(--panel); border:1px solid var(--line); padding:26px 16px; margin-bottom:12px; transition:border-color .25s, background .25s}
+  .slot::before,.slot::after{content:''; position:absolute; left:0; right:0; height:10px;
+    background-image:radial-gradient(circle at 8px 5px, var(--bg) 3.4px, transparent 4.1px);
+    background-size:16px 10px; background-position:center; opacity:.9}
+  .slot::before{top:3px} .slot::after{bottom:3px}
+  .slot.empty{cursor:pointer}
+  .slot.empty:hover{border-color:#6b4636; background:var(--panel2)}
+  .slot.filled{border-left:3px solid var(--accent); animation:slotIn .35s ease}
+  @keyframes slotIn{from{opacity:0; transform:translateY(7px)} to{opacity:1; transform:none}}
+  .slot-empty-in{display:flex; align-items:center; gap:16px}
+  .slot-num{font-family:var(--osw); font-weight:500; font-size:30px; color:var(--dim); opacity:.6; letter-spacing:.04em}
+  .slot-hint{font-size:13.5px}
+  .slot-hint small{display:block; font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin-top:2px}
+  .slot-fill{display:flex; align-items:center; gap:14px}
+  .slot-cover{width:52px; height:74px; flex:none; border:1px solid var(--line2); overflow:hidden; background:var(--bg)}
+  .slot-cover svg,.slot-cover img{display:block; width:100%; height:100%; object-fit:cover}
+  .slot-title{font-weight:600; font-size:14.5px; padding-right:26px}
+  .slot-meta{font-family:var(--mono); font-size:10.5px; color:var(--dim); margin-top:3px; letter-spacing:.05em}
+  .slot-x{position:absolute; right:8px; top:50%; transform:translateY(-50%); width:26px; height:26px; display:flex; align-items:center; justify-content:center; background:none; border:1px solid transparent; color:var(--dim); cursor:pointer; transition:.2s}
+  .slot-x:hover{color:var(--accent); border-color:var(--line2)}
+
+  .search-wrap{margin-top:26px; position:relative}
+  .search-box{display:flex; align-items:center; gap:10px; border:1px solid var(--line); background:var(--panel); padding:11px 14px; transition:border-color .2s}
+  .search-box:focus-within{border-color:var(--accent)}
+  .search-box svg{width:16px; height:16px; color:var(--dim); flex:none}
+  .search-box input{background:none; border:none; outline:none; color:var(--ink); font-family:var(--sans); font-size:14.5px; width:100%}
+  .search-box input::placeholder{color:#6e6355}
+  .drop{position:absolute; left:0; right:0; top:calc(100% + 6px); background:var(--panel2); border:1px solid var(--line2); z-index:40; max-height:330px; overflow-y:auto; display:none}
+  .drop.open{display:block}
+  .drop::-webkit-scrollbar{width:6px} .drop::-webkit-scrollbar-thumb{background:var(--line2)}
+  .drop-item{display:flex; align-items:center; gap:12px; padding:9px 12px; cursor:pointer; border-bottom:1px solid var(--line)}
+  .drop-item:last-child{border-bottom:none}
+  .drop-item:hover{background:#221d18}
+  .drop-cover{width:28px; height:40px; flex:none; overflow:hidden; border:1px solid var(--line); background:var(--bg)}
+  .drop-cover svg,.drop-cover img{display:block; width:100%; height:100%; object-fit:cover}
+  .drop-t{font-weight:600; font-size:13.5px}
+  .drop-m{font-family:var(--mono); font-size:10px; color:var(--dim); letter-spacing:.05em; margin-top:1px}
+  .drop-none{padding:14px; color:var(--dim); font-size:13px}
+  .drop-label{font-family:var(--mono); font-size:9.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--dim); padding:9px 12px 4px}
+
+  .profile{margin-top:28px; border-top:1px solid var(--line); padding-top:20px; display:none}
+  .profile.on{display:block; animation:slotIn .3s ease}
+  .bar-row{display:grid; grid-template-columns:106px 1fr 34px; align-items:center; gap:10px; margin-bottom:9px}
+  .bar-name{font-family:var(--mono); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .bar-track{height:5px; background:var(--line); position:relative}
+  .bar-fill{position:absolute; inset:0 auto 0 0; background:var(--accent); transition:width .5s ease}
+  .bar-val{font-family:var(--mono); font-size:10.5px; color:var(--dim); text-align:right}
+  .profile-meta{font-family:var(--mono); font-size:11px; color:var(--dim); margin-top:12px; letter-spacing:.03em; line-height:1.65}
+  .profile-meta em{color:var(--ink); font-style:normal}
+
+  .go{width:100%; margin-top:26px; background:var(--accent); color:#160907; border:1px solid var(--accent); font-family:var(--osw); font-weight:600; font-size:16px; letter-spacing:.14em; text-transform:uppercase; padding:15px; cursor:pointer; transition:.2s}
+  .go:hover:not(:disabled){background:#f05a3c}
+  .go:active:not(:disabled){transform:translateY(1px)}
+  .go:disabled{background:transparent; color:var(--dim); border-color:var(--line2); cursor:default}
+  .tg-send-btn{width:100%; margin-top:16px; background:var(--amber); color:#160907; border:1px solid var(--amber); font-family:var(--osw); font-weight:600; font-size:15px; letter-spacing:.12em; text-transform:uppercase; padding:14px; cursor:pointer; transition:.2s}
+  .tg-send-btn:hover{background:#e7b555}
+  .ghost{display:inline-flex; align-items:center; gap:8px; background:none; border:1px solid var(--line2); color:var(--dim); font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; padding:9px 14px; cursor:pointer; transition:.2s}
+  .ghost:hover{color:var(--ink); border-color:var(--dim)}
+  .reset{margin-top:12px}
+
+  .res-empty{padding:70px 0; text-align:center}
+  .res-empty .frames{display:flex; justify-content:center; gap:12px; margin-bottom:22px}
+  .res-empty .frames span{width:52px; height:74px; border:1px dashed var(--line2)}
+  .res-empty p{color:var(--dim); max-width:340px; margin:0 auto; font-size:14px}
+
+  .strip{height:76px; border:1px solid var(--line); overflow:hidden; position:relative}
+  .strip-inner{display:flex; gap:10px; padding:12px; width:max-content; animation:slide .7s linear infinite}
+  @keyframes slide{to{transform:translateX(-50%)}}
+  .strip-cell{width:46px; height:52px; border:1px solid var(--line2); position:relative; flex:none}
+  .strip-cell i{position:absolute; inset:6px; background:var(--accent); opacity:.8}
+  .strip-cell.half i{opacity:.25}
+  .strip-note{font-family:var(--mono); font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--dim); margin-top:14px; display:flex; align-items:center; gap:10px}
+  .blink{width:9px; height:9px; background:var(--accent); animation:bl .6s steps(2) infinite}
+  @keyframes bl{to{opacity:0}}
+
+  .res-head{display:flex; align-items:baseline; justify-content:space-between; border-bottom:1px solid var(--line2); padding-bottom:10px; margin-bottom:26px}
+  .res-head .t{font-family:var(--osw); font-weight:500; font-size:19px; letter-spacing:.08em; text-transform:uppercase}
+  .res-head .m{font-family:var(--mono); font-size:10.5px; color:var(--dim); letter-spacing:.14em}
+
+  .rec-main{display:grid; grid-template-columns:250px 1fr; gap:30px; margin-bottom:34px}
+  .rec-poster{border:1px solid var(--line2); aspect-ratio:2/3; overflow:hidden; background:var(--panel)}
+  .rec-poster svg,.rec-poster img{display:block; width:100%; height:100%; object-fit:cover}
+  .kicker{font-family:var(--mono); font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--accent); margin-bottom:10px}
+  .rec-title{font-family:var(--osw); font-weight:600; font-size:clamp(26px,3.4vw,38px); line-height:1.08; letter-spacing:.01em}
+  .rec-meta{font-family:var(--mono); font-size:11.5px; color:var(--dim); margin-top:8px; letter-spacing:.04em}
+  .rec-desc{font-size:13.5px; color:var(--dim); margin-top:12px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden}
+  .match{display:flex; align-items:center; gap:16px; margin:18px 0 6px}
+  .pct-big{font-family:var(--osw); font-weight:600; font-size:52px; line-height:1; color:var(--accent)}
+  .pct-big small{font-size:22px; color:var(--dim); font-weight:500}
+  .match-bar{flex:1; max-width:230px}
+  .match-track{height:4px; background:var(--line)}
+  .match-track i{display:block; height:100%; background:var(--accent)}
+  .match-l{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim); margin-top:6px}
+  .reasons{list-style:none; margin-top:16px}
+  .reasons li{padding-left:22px; position:relative; margin-bottom:7px; font-size:13.5px; color:#cfc4b2}
+  .reasons li::before{content:'—'; position:absolute; left:0; color:var(--accent)}
+
+  .rec-row{display:grid; grid-template-columns:34px 44px 1fr auto; gap:16px; align-items:center; border-top:1px solid var(--line); padding:15px 6px; transition:border-color .2s, background .2s}
+  .rec-row:hover{border-top-color:var(--line2); background:#14110e}
+  .row-num{font-family:var(--osw); font-weight:500; font-size:17px; color:var(--dim)}
+  .row-cover{width:44px; height:62px; border:1px solid var(--line2); overflow:hidden; background:var(--panel)}
+  .row-cover svg,.row-cover img{display:block; width:100%; height:100%; object-fit:cover}
+  .row-t{font-weight:600; font-size:15px}
+  .row-m{font-family:var(--mono); font-size:10.5px; color:var(--dim); margin-top:2px; letter-spacing:.03em}
+  .row-r{font-size:12px; color:#b7ab98; margin-top:5px}
+  .row-r b{color:var(--amber); font-weight:500}
+  .row-pct{font-family:var(--osw); font-weight:600; font-size:24px; color:var(--ink); text-align:right}
+  .row-pct small{font-size:13px; color:var(--dim); font-weight:500}
+  .pager{margin-top:26px}
+
+  .fade{opacity:0; transform:translateY(14px)}
+  .ready .fade{opacity:1; transform:none; transition:opacity .5s ease, transform .5s ease; transition-delay:var(--d,0s)}
+
+  footer{border-top:1px solid var(--line); padding:16px 0 26px}
+  footer .wrap{display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; font-family:var(--mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--dim)}
+
+  #toast{position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); background:var(--panel2); border:1px solid var(--line2); border-left:3px solid var(--accent); padding:11px 18px; font-size:13.5px; opacity:0; pointer-events:none; transition:.3s; z-index:99; max-width:90vw}
+  #toast.show{opacity:1; transform:translate(-50%,0)}
+
+  @media (max-width:920px){
+    main{grid-template-columns:1fr}
+    .picker{border-right:none; border-bottom:1px solid var(--line); padding-right:0; padding-bottom:34px}
+    .results{padding-left:0; min-height:auto}
+    .rec-main{grid-template-columns:1fr; gap:20px}
+    .rec-poster{max-width:240px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="topline">
+      <span>Кадр · 001</span>
+      <span>Онлайн-подбор · TMDB API</span>
+      <span>
+        <span id="dbStatus">TMDB</span>
+        <button class="key-btn" id="toggleKeyBtn" type="button">API-ключ</button>
+      </span>
+    </div>
+    <div class="brand-row">
+      <h1>ТРИ<span class="mark"></span>КАДРА</h1>
+      <p class="tagline">Назовите три фильма, которые вам понравились, — проекционный аппарат подберёт плёнку из базы TMDB под ваш вкус и объяснит каждый кадр.</p>
+    </div>
+  </div>
+</header>
+
+<div class="key-bar" id="keyBar">
+  <div class="wrap key-bar-in">
+    <label for="keyInput">TMDB API Key (v3):</label>
+    <input id="keyInput" type="text" placeholder="Вставьте ваш ключ TMDB…" autocomplete="off">
+    <button class="save-k" id="saveKeyBtn" type="button">Сохранить</button>
+    <small>Ключ хранится только в вашем браузере. Получить бесплатно можно в настройках профиля на <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org/settings/api</a>.</small>
+  </div>
+</div>
+
+<main class="wrap">
+  <aside class="picker">
+    <div class="sec-label"><b>01</b> — Три любимых фильма</div>
+    <div id="slots"></div>
+
+    <div class="search-wrap">
+      <div class="sec-label"><b>02</b> — Поиск по базе TMDB</div>
+      <div class="search-box">
+        <svg viewBox="0 0 20 20" fill="none"><circle cx="8.5" cy="8.5" r="5" stroke="currentColor" stroke-width="1.5"/><line x1="12.5" y1="12.5" x2="17" y2="17" stroke="currentColor" stroke-width="1.5"/></svg>
+        <input id="q" type="text" placeholder="Начните вводить название…" autocomplete="off">
+      </div>
+      <div id="drop" class="drop"></div>
+    </div>
+
+    <div id="profile" class="profile">
+      <div class="sec-label">Профиль вкуса</div>
+      <div id="bars"></div>
+      <div class="profile-meta" id="profileMeta"></div>
+    </div>
+
+    <button id="goBtn" class="go" disabled>Нужно ещё 3 фильма</button>
+    <button id="resetBtn" class="ghost reset">Отмотать плёнку</button>
+  </aside>
+
+  <section class="results" id="results">
+    <div class="sec-label"><b>03</b> — Подборка</div>
+    <div id="resBody">
+      <div class="res-empty">
+        <div class="frames"><span></span><span></span><span></span></div>
+        <p>Здесь появится ваша плёнка: шесть кадров, собранных по трём выбранным фильмам, — с объяснением, почему каждый попал в подборку.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Данные и постеры: TMDB API</span>
+    <span>Подбор объясним — смотрите причины у каждого кадра</span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════ TELEGRAM MINI APP + TMDB API ═══════════════ */
+const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+if (tg) {
+  tg.ready();
+  tg.expand();
+}
+
+const DEFAULT_TMDB_KEY = '';
+const TMDB_BASE = 'https://api.themoviedb.org/3';
+const IMG_SM = 'https://image.tmdb.org/t/p/w185';
+const IMG_LG = 'https://image.tmdb.org/t/p/w500';
+
+const storage = {
+  get: k => { try { return localStorage.getItem(k); } catch { return null; } },
+  set: (k, v) => { try { localStorage.setItem(k, v); } catch {} },
+  del: k => { try { localStorage.removeItem(k); } catch {} }
+};
+
+/* Автоматически берём ключ из URL (?key=...) от Telegram-бота */
+const urlKey = new URLSearchParams(window.location.search).get('key') || '';
+let TMDB_KEY = urlKey || storage.get('tmdb_api_key') || DEFAULT_TMDB_KEY;
+
+const GENRES = {
+  28:'боевик', 12:'приключения', 16:'анимация', 35:'комедия', 80:'криминал',
+  99:'документальный', 18:'драма', 10751:'семейный', 14:'фэнтези', 36:'история',
+  27:'хоррор', 10402:'музыка', 9648:'детектив', 10749:'мелодрама',
+  878:'фантастика', 10770:'тв-фильм', 53:'триллер', 10752:'военный', 37:'вестерн'
+};
+
+const ADJ = {};
+[['триллер','криминал',.5],['триллер','хоррор',.4],['триллер','детектив',.55],
+ ['криминал','детектив',.45],['хоррор','фантастика',.25],
+ ['фантастика','фэнтези',.4],['фантастика','приключения',.3],['фантастика','комедия',.2],
+ ['фэнтези','анимация',.35],['фэнтези','семейный',.3],['анимация','семейный',.5],
+ ['приключения','боевик',.5],['вестерн','боевик',.3],['вестерн','приключения',.3],
+ ['мелодрама','драма',.4],['мелодрама','музыка',.3],
+ ['драма','история',.4],['драма','военный',.3],['история','военный',.45]
+].forEach(([a,b,v])=>{ (ADJ[a]=ADJ[a]||{})[b]=v; (ADJ[b]=ADJ[b]||{})[a]=v; });
+
+function deriveMoods(genres){
+  const s = new Set(genres);
+  const res = [];
+  const add = m => { if(res.length < 2 && !res.includes(m)) res.push(m); };
+
+  if(s.has('комедия') && (s.has('криминал') || s.has('хоррор') || s.has('фантастика'))) add('ироничное');
+  if(s.has('драма') && (s.has('мелодрама') || s.has('фантастика'))) add('меланхоличное');
+  if(s.has('триллер') && (s.has('хоррор') || s.has('криминал') || s.has('детектив'))) add('мрачное');
+  if(s.has('драма') && (s.has('музыка') || s.has('история') || s.has('семейный'))) add('вдохновляющее');
+
+  if(s.has('хоррор')) add('пугающее');
+  if(s.has('триллер')) add('напряжённое');
+  if(s.has('криминал') || s.has('военный') || s.has('вестерн')) add('суровое');
+  if(s.has('детектив')) add('загадочное');
+  if(s.has('фантастика')) add('футуристичное');
+  if(s.has('фэнтези') || s.has('анимация')) add('сказочное');
+  if(s.has('боевик')) add('адреналиновое');
+  if(s.has('приключения')) add('авантюрное');
+  if(s.has('мелодрама')) add('романтичное');
+  if(s.has('комедия')) add('весёлое');
+  if(s.has('семейный') || s.has('музыка')) add('уютное');
+  if(s.has('драма') || s.has('история') || s.has('документальный')) add('глубокое');
+
+  if(!res.length) res.push('глубокое');
+  return res;
+}
+
+const cache = new Map();
+
+async function tmdb(path, params = {}){
+  if(!TMDB_KEY){
+    $('keyBar').classList.add('open');
+    throw new Error('NO_KEY');
+  }
+  const url = new URL(TMDB_BASE + path);
+  url.searchParams.set('api_key', TMDB_KEY);
+  url.searchParams.set('language', 'ru-RU');
+  for(const [k,v] of Object.entries(params)) url.searchParams.set(k, v);
+  const key = url.toString();
+  if(cache.has(key)) return cache.get(key);
+
+  const res = await fetch(key);
+  if(res.status === 401){
+    $('keyBar').classList.add('open');
+    throw new Error('BAD_KEY');
+  }
+  if(!res.ok) throw new Error('HTTP_' + res.status);
+  const data = await res.json();
+  cache.set(key, data);
+  return data;
+}
+
+function mapMovie(raw){
+  const gIds = raw.genre_ids || (raw.genres ? raw.genres.map(x=>x.id) : []);
+  const g = gIds.map(id=>GENRES[id]).filter(Boolean);
+  if(!g.length) g.push('драма');
+  const y = raw.release_date ? parseInt(raw.release_date.slice(0,4), 10) : 0;
+  const dirObj = raw.credits && raw.credits.crew ? raw.credits.crew.find(c=>c.job==='Director') : null;
+  const ctry = raw.production_countries && raw.production_countries.length
+    ? raw.production_countries.slice(0,2).map(x=>x.name).join(' / ') : '';
+
+  return {
+    id: raw.id,
+    t: raw.title || raw.original_title || 'Без названия',
+    y: y || 0,
+    d: dirObj ? dirObj.name : '',
+    dId: dirObj ? dirObj.id : null,
+    c: ctry,
+    g,
+    gIds,
+    moods: deriveMoods(g),
+    poster: raw.poster_path || '',
+    rating: raw.vote_average ? Number(raw.vote_average.toFixed(1)) : 0,
+    voteCount: raw.vote_count || 0,
+    overview: raw.overview || '',
+    recs: raw.recommendations ? raw.recommendations.results : [],
+    sim: raw.similar ? raw.similar.results : []
+  };
+}
+
+async function fetchFullMovie(id){
+  const raw = await tmdb(`/movie/${id}`, { append_to_response: 'credits,recommendations,similar' });
+  return mapMovie(raw);
+}
+
+function hashStr(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+const PAL = {
+ 'криминал':['#171310','#e9dcc4','#d94f2b'],'драма':['#181310','#e8d8ba','#c9973f'],
+ 'триллер':['#101418','#dde3e2','#3e8a7c'],'комедия':['#1a130a','#f1e4c4','#e0a72e'],
+ 'фантастика':['#0c0f16','#dde6f0','#5f8dd6'],'боевик':['#170e0b','#f0e0cc','#e2582c'],
+ 'мелодрама':['#1a0f12','#f3ddd7','#d96a8b'],'приключения':['#141608','#ece6cb','#c9a24a'],
+ 'фэнтези':['#140e18','#e6dcef','#9a7fd0'],'анимация':['#11150a','#f0ecd2','#8fb04d'],
+ 'хоррор':['#100d0d','#e4ded6','#b23535'],'детектив':['#111417','#e5e2d9','#7a9bb8'],
+ 'вестерн':['#171207','#efe0ba','#cf8b3a'],'военный':['#121410','#e0dcc6','#8fa06e'],
+ 'музыка':['#150f18','#efe4de','#c77bd0'],'семейный':['#16130b','#f3ecd6','#d9b04a'],
+ 'история':['#131211','#e9e4d6','#b39c60'],'документальный':['#121414','#e3e8e6','#6d9e8c']
+};
+
+function posterSVG(f){
+  const rnd = mulberry32(hashStr(String(f.id)));
+  const [bg,ink,ac] = PAL[f.g[0]] || PAL['драма'];
+  const W=200, H=300, v = Math.floor(rnd()*6);
+  let art='';
+  if(v===0){
+    const n = 5 + Math.floor(rnd()*3);
+    for(let i=1;i<=n;i++){ const r=18+i*(28+rnd()*14);
+      art+=`<circle cx="${W}" cy="0" r="${r.toFixed(1)}" fill="none" stroke="${i===n?ac:ink}" stroke-width="${i===n?3:1.2}" opacity="${i===n?1:.5}"/>`; }
+    art+=`<circle cx="${W}" cy="0" r="${(14+rnd()*10).toFixed(1)}" fill="${ac}"/>`;
+  } else if(v===1){
+    const n=5+Math.floor(rnd()*3);
+    art+=`<g transform="rotate(${(-24-rnd()*20).toFixed(1)} 100 150)">`;
+    for(let i=0;i<n;i++){ const x=-60+i*(62+rnd()*22);
+      art+=`<rect x="${x.toFixed(1)}" y="-130" width="${(10+rnd()*26).toFixed(1)}" height="560" fill="${i%3===1?ac:ink}" opacity="${i%3===1?.9:.26}"/>`; }
+    art+=`</g><circle cx="${(30+rnd()*40).toFixed(1)}" cy="${(60+rnd()*60).toFixed(1)}" r="${(34+rnd()*20).toFixed(1)}" fill="${bg}" stroke="${ink}" stroke-width="1.4"/>`;
+  } else if(v===2){
+    const cx=60+rnd()*70, cy=170+rnd()*60, r=56+rnd()*30;
+    art+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${ac}"/>`;
+    art+=`<circle cx="${(120+rnd()*60).toFixed(1)}" cy="${(40+rnd()*50).toFixed(1)}" r="${(15+rnd()*14).toFixed(1)}" fill="none" stroke="${ink}" stroke-width="1.4"/>`;
+    art+=`<line x1="0" y1="${cy.toFixed(1)}" x2="${W}" y2="${cy.toFixed(1)}" stroke="${ink}" stroke-width="1" opacity=".5"/>`;
+  } else if(v===3){
+    const n=4+Math.floor(rnd()*3), hot=Math.floor(rnd()*n);
+    for(let i=0;i<n;i++){ const x=18+i*(164/n), w=7+rnd()*20;
+      art+=`<rect x="${x.toFixed(1)}" y="${(22+rnd()*26).toFixed(1)}" width="${w.toFixed(1)}" height="${(H-64-rnd()*36).toFixed(1)}" fill="${i===hot?ac:ink}" opacity="${i===hot?1:.24}"/>`; }
+    art+=`<circle cx="${(150+rnd()*30).toFixed(1)}" cy="${(52+rnd()*40).toFixed(1)}" r="${(14+rnd()*10).toFixed(1)}" fill="none" stroke="${ac}" stroke-width="1.6"/>`;
+  } else if(v===4){
+    const cx=100, cy=330, n=5+Math.floor(rnd()*3), hot=Math.floor(rnd()*n);
+    for(let i=0;i<n;i++){
+      const a=(-138+(i*(96/(n-1))))*Math.PI/180, dt=(4+rnd()*4)*Math.PI/180, L=290+rnd()*90;
+      const p=(ang)=>`${(cx+L*Math.cos(ang)).toFixed(1)},${(cy+L*Math.sin(ang)).toFixed(1)}`;
+      art+=`<polygon points="${cx},${cy} ${p(a-dt)} ${p(a+dt)}" fill="${i===hot?ac:ink}" opacity="${i===hot?.9:.22}"/>`; }
+    art+=`<circle cx="${cx}" cy="${cy}" r="16" fill="${bg}" stroke="${ink}" stroke-width="1.4"/>`;
+  } else {
+    for(let x=22;x<W;x+=20) for(let y=22;y<H;y+=20)
+      art+=`<circle cx="${x}" cy="${y}" r="1.5" fill="${ink}" opacity=".4"/>`;
+    const cx=50+rnd()*100, cy=90+rnd()*120, r=52+rnd()*26;
+    art+=`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="${ac}" stroke-width="2.4"/>`;
+    art+=`<circle cx="${(cx+r*0.6).toFixed(1)}" cy="${(cy-r*0.6).toFixed(1)}" r="${(9+rnd()*7).toFixed(1)}" fill="${ac}"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect width="${W}" height="${H}" fill="${bg}"/>${art}
+    <rect x="6" y="6" width="${W-12}" height="${H-12}" fill="none" stroke="${ink}" stroke-opacity=".35"/>
+    <rect x="${W-22}" y="14" width="8" height="8" fill="${ac}"/>
+    <text x="14" y="${H-15}" font-family="'JetBrains Mono',monospace" font-size="7.5" letter-spacing="1.5" fill="${ink}" opacity=".85">${f.y || '—'} · ${f.g[0].toUpperCase()}</text>
+  </svg>`;
+}
+
+function coverHTML(f, large = false){
+  if(!f.poster) return posterSVG(f);
+  const src = (large ? IMG_LG : IMG_SM) + f.poster;
+  return `<img src="${src}" alt="${f.t.replace(/"/g,'"')}" loading="lazy" onerror="this.outerHTML=window.__fallbackPoster(${f.id})">`;
+}
+const posterRegistry = new Map();
+window.__fallbackPoster = id => {
+  const f = posterRegistry.get(id);
+  return f ? posterSVG(f) : '';
+};
+
+const decade = y => Math.floor(y/10)*10 + '-е';
+const GENRE_WEIGHT = [0, 0.8, 2.6, 4.5];
+
+async function buildRecommendations(chosen){
+  const chosenIds = new Set(chosen.map(f=>f.id));
+  const pool = new Map();
+  const similarFrom = new Map();
+  const directorMatch = new Map();
+
+  chosen.forEach(cf=>{
+    [...(cf.recs||[]), ...(cf.sim||[])].forEach(raw=>{
+      if(chosenIds.has(raw.id)) return;
+      if(!pool.has(raw.id)) pool.set(raw.id, mapMovie(raw));
+      if(!similarFrom.has(raw.id)) similarFrom.set(raw.id, new Set());
+      similarFrom.get(raw.id).add(cf.t);
+    });
+  });
+
+  const uniqueDirs = new Map();
+  chosen.forEach(f=>{ if(f.dId && f.d) uniqueDirs.set(f.dId, f.d); });
+
+  await Promise.all([...uniqueDirs.entries()].map(async ([dId, dName])=>{
+    try{
+      const data = await tmdb(`/person/${dId}/movie_credits`);
+      const directed = (data.crew || [])
+        .filter(m => m.job === 'Director' && !chosenIds.has(m.id) && (m.vote_count || 0) >= 50)
+        .sort((a,b) => (b.vote_average || 0) - (a.vote_average || 0))
+        .slice(0, 15);
+      directed.forEach(raw=>{
+        if(!pool.has(raw.id)){
+          const m = mapMovie(raw);
+          m.d = dName; m.dId = dId;
+          pool.set(raw.id, m);
+        } else {
+          const existing = pool.get(raw.id);
+          if(!existing.d){ existing.d = dName; existing.dId = dId; }
+        }
+        directorMatch.set(raw.id, dName);
+      });
+    }catch(e){}
+  }));
+
+  const gIdCount = {};
+  chosen.forEach(f=>f.gIds.forEach(id=>gIdCount[id]=(gIdCount[id]||0)+1));
+  const topGenreIds = Object.entries(gIdCount).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]);
+
+  if(topGenreIds.length){
+    try{
+      const disc = await tmdb('/discover/movie', {
+        sort_by: 'vote_average.desc', 'vote_count.gte': '400',
+        with_genres: topGenreIds.join('|'), page: '1'
+      });
+      (disc.results || []).forEach(raw=>{
+        if(!chosenIds.has(raw.id) && !pool.has(raw.id)) pool.set(raw.id, mapMovie(raw));
+      });
+    }catch(e){}
+  }
+
+  const prof = {};
+  chosen.forEach(f=>f.g.forEach(g=>prof[g]=(prof[g]||0)+1));
+  const dominantGenres = Object.entries(prof).filter(([,cnt])=>cnt>=2).map(([g])=>g);
+  const chosenMoods = new Set(chosen.flatMap(f=>f.moods));
+  const yrs = chosen.map(f=>f.y).filter(Boolean);
+
+  const topGenreScore = Object.values(prof).sort((a,b)=>b-a).slice(0, 3)
+    .reduce((sum, cnt)=>sum + GENRE_WEIGHT[Math.min(cnt, 3)], 0);
+  const theoMax = topGenreScore + 2.5 + 2.0 + 1.0 + 0.9 + 0.6 + 0.5;
+
+  const list = [...pool.values()].map(f=>{
+    posterRegistry.set(f.id, f);
+    let s = 0; const R = [];
+    const hit = [], near = [];
+
+    for(const [g, cnt] of Object.entries(prof)){
+      const w = GENRE_WEIGHT[Math.min(cnt, 3)];
+      if(f.g.includes(g)){ s += w; hit.push(g); }
+      else{
+        let best=0, bn=null;
+        f.g.forEach(fg=>{ const v=(ADJ[g]&&ADJ[g][fg])||0; if(v>best){best=v; bn=fg;} });
+        if(best>0){ s += w*best*0.45; near.push(bn); }
+      }
+    }
+    if(hit.length) R.push({w:6.5, t:'Жанры: '+hit.join(', ')});
+    if(dominantGenres.length && !dominantGenres.some(g=>f.g.includes(g))) s -= 1.2;
+
+    const sims = similarFrom.get(f.id);
+    if(sims && sims.size){
+      const arr = [...sims];
+      s += 2.0 + (arr.length - 1) * 0.9;
+      R.push({w:9, t:'Родство с «'+arr.join('», «')+'»'});
+    }
+
+    const matchedDir = directorMatch.get(f.id);
+    if(matchedDir){ s += 1.0; R.push({w:7.5, t:'Тот же режиссёр — '+matchedDir}); }
+
+    const mHit = f.moods.filter(m=>chosenMoods.has(m));
+    if(mHit.length >= 2){ s += 0.9; R.push({w:5.5, t:'Настроения: '+mHit.join(', ')}); }
+    else if(mHit.length === 1){ s += 0.5; R.push({w:5, t:'Настроение: '+mHit[0]}); }
+
+    if(f.y && yrs.some(y=>Math.abs(f.y-y)<=10)){ s += 0.6; R.push({w:4, t:'Эпоха: '+decade(f.y)}); }
+    if(near.length){ const u = [...new Set(near)]; R.push({w:3, t:'Родственные жанры: '+u.join(', ')}); }
+
+    if(f.voteCount >= 50 && f.rating > 0){
+      if(f.rating >= 8.2){ s += 0.5; R.push({w:4.5, t:'Выдающийся рейтинг: '+f.rating}); }
+      else if(f.rating >= 7.6){ s += 0.3; R.push({w:3.5, t:'Высокий рейтинг: '+f.rating}); }
+      else if(f.rating >= 7.0){ s += 0.1; }
+      else if(f.rating < 5.5){ s -= 1.6; }
+      else if(f.rating < 6.2){ s -= 0.7; }
+    }
+
+    let coverage = 0;
+    chosen.forEach(cf=>{
+      const hasSim = sims && sims.has(cf.t);
+      const hasGenre = cf.g.some(g=>f.g.includes(g));
+      const hasDir = matchedDir && cf.d === matchedDir;
+      if(hasSim || hasGenre || hasDir) coverage++;
+    });
+
+    if(coverage === 3){ s += 2.5; R.push({w:8.5, t:'Пересекается со всеми 3 вашими фильмами'}); }
+    else if(coverage === 2){ s += 1.4; R.push({w:6, t:'Пересекается с 2 из 3 ваших фильмов'}); }
+    else if(coverage === 1){ s *= 0.8; }
+
+    const pct = Math.max(38, Math.min(98, Math.round(s/(theoMax*0.85)*100)));
+    return {f, s, pct, reasons:R.sort((a,b)=>b.w-a.w).slice(0,4)};
+  });
+
+  return list.sort((a,b)=> b.s-a.s || b.f.rating-a.f.rating);
+}
+
+const $ = id => document.getElementById(id);
+const chosen = [];
+let currentRecs = [];
+let offset = 0;
+
+const plural = (n,f)=>{ const m10=n%10, m100=n%100;
+  return f[(m10===1&&m100!==11)?0:(m10>=2&&m10<=4&&(m100<10||m100>=20))?1:2]; };
+
+let toastTimer;
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3200); }
+
+function updateKeyStatus(){
+  $('dbStatus').textContent = TMDB_KEY ? 'TMDB · ПОДКЛЮЧЕНО' : 'НУЖЕН КЛЮЧ TMDB';
+  if(urlKey){
+    $('toggleKeyBtn').style.display = 'none';
+    $('keyBar').classList.remove('open');
+    return;
+  }
+  $('keyInput').value = TMDB_KEY;
+  if(!TMDB_KEY) $('keyBar').classList.add('open');
+}
+
+$('toggleKeyBtn').addEventListener('click', ()=>$('keyBar').classList.toggle('open'));
+$('saveKeyBtn').addEventListener('click', ()=>{
+  const val = $('keyInput').value.trim();
+  TMDB_KEY = val;
+  if(val) storage.set('tmdb_api_key', val);
+  else storage.del('tmdb_api_key');
+  cache.clear();
+  updateKeyStatus();
+  if(val){ $('keyBar').classList.remove('open'); toast('API-ключ TMDB сохранён'); }
+});
+
+function sendSelectionToTelegram(){
+  if(!tg || !currentRecs.length){
+    toast('Откройте эту страницу через кнопку в Telegram-боте');
+    return;
+  }
+  const payload = {
+    chosen: chosen.map(f => f.t),
+    top3: currentRecs.slice(0, 3).map(item => ({
+      pct: item.pct,
+      reasons: item.reasons.map(r => r.t),
+      f: {
+        t: item.f.t,
+        y: item.f.y,
+        d: item.f.d,
+        g: item.f.g,
+        poster: item.f.poster
+      }
+    }))
+  };
+  tg.sendData(JSON.stringify(payload));
+}
+
+function renderSlots(){
+  const box = $('slots');
+  box.innerHTML = [0,1,2].map(i=>{
+    const f = chosen[i];
+    if(!f) return `<div class="slot empty" data-act="focus" data-i="${i}" role="button" tabindex="0">
+      <div class="slot-empty-in">
+        <div class="slot-num">0${i+1}</div>
+        <div class="slot-hint">Добавить фильм<small>кадр 0${i+1} — плёнка ждёт</small></div>
+      </div></div>`;
+    posterRegistry.set(f.id, f);
+    return `<div class="slot filled">
+      <div class="slot-fill">
+        <div class="slot-cover">${coverHTML(f)}</div>
+        <div><div class="slot-title">${f.t}</div>
+        <div class="slot-meta">${f.y || '—'}${f.d ? ' · '+f.d : ''}</div></div>
+      </div>
+      <button class="slot-x" data-act="remove" data-i="${i}" aria-label="Убрать фильм">
+        <svg viewBox="0 0 12 12" width="11" height="11"><line x1="1" y1="1" x2="11" y2="11" stroke="currentColor" stroke-width="1.5"/><line x1="11" y1="1" x2="1" y2="11" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button></div>`;
+  }).join('');
+  updateGo(); renderProfile();
+}
+
+function updateGo(){
+  const b = $('goBtn'), left = 3 - chosen.length;
+  if(left>0){ b.disabled=true; b.textContent = left===3 ? 'Нужно ещё 3 фильма' : 'Нужно ещё '+left+' '+plural(left,['фильм','фильма','фильма']); }
+  else { b.disabled=false; b.textContent = $('resBody').dataset.ready ? 'Пересобрать подборку' : 'Собрать подборку'; }
+}
+
+function renderProfile(){
+  const p = $('profile');
+  if(!chosen.length){ p.classList.remove('on'); return; }
+  p.classList.add('on');
+  const prof={};
+  chosen.forEach(f=>f.g.forEach(g=>prof[g]=(prof[g]||0)+1));
+  const rows = Object.entries(prof).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max = rows[0][1];
+  $('bars').innerHTML = rows.map(([g,w])=>
+    `<div class="bar-row"><div class="bar-name">${g}</div>
+     <div class="bar-track"><div class="bar-fill" style="width:${(w/max*100).toFixed(0)}%"></div></div>
+     <div class="bar-val">${w}/3</div></div>`).join('');
+  const moods=[...new Set(chosen.flatMap(f=>f.moods))].slice(0,5);
+  const yrs = chosen.map(f=>f.y).filter(Boolean);
+  const avg = yrs.length ? Math.round(yrs.reduce((a,b)=>a+b,0)/yrs.length) : '—';
+  $('profileMeta').innerHTML = `Настроение: <em>${moods.join(' · ')}</em><br>Средний год: <em>~${avg}</em>`;
+}
+
+let searchTimer, searchSeq = 0;
+let lastDropList = [];
+
+function renderDrop(items, label){
+  const drop = $('drop');
+  const chosenIds = new Set(chosen.map(x=>x.id));
+  const filtered = items.filter(f=>!chosenIds.has(f.id)).slice(0,8);
+  lastDropList = filtered;
+
+  if(!filtered.length){
+    drop.innerHTML = '<div class="drop-none">Ничего не нашлось — попробуйте другое название</div>';
+    drop.classList.add('open');
+    return;
+  }
+  drop.innerHTML = (label ? `<div class="drop-label">${label}</div>` : '') + filtered.map(f=>{
+    posterRegistry.set(f.id, f);
+    return `<div class="drop-item" data-id="${f.id}">
+      <div class="drop-cover">${coverHTML(f)}</div>
+      <div><div class="drop-t">${f.t}</div>
+      <div class="drop-m">${f.y || '—'} · ${f.g.slice(0,2).join(', ')}${f.rating ? ' · ★ '+f.rating : ''}</div></div>
+    </div>`;
+  }).join('');
+  drop.classList.add('open');
+}
+
+function handleApiError(err){
+  if(err.message === 'NO_KEY') toast('Сначала введите ваш API-ключ TMDB');
+  else if(err.message === 'BAD_KEY') toast('Неверный API-ключ TMDB — проверьте настройки');
+  else toast('Ошибка сети TMDB (возможно, нужен VPN)');
+}
+
+async function doSearch(q){
+  const query = q.trim();
+  if(!query){ showPopular(); return; }
+  const seq = ++searchSeq;
+  $('drop').innerHTML = '<div class="drop-none">Ищем в базе TMDB…</div>';
+  $('drop').classList.add('open');
+  try{
+    const data = await tmdb('/search/movie', { query, include_adult: 'false' });
+    if(seq !== searchSeq) return;
+    renderDrop((data.results || []).map(mapMovie), '');
+  }catch(err){
+    $('drop').classList.remove('open');
+    handleApiError(err);
+  }
+}
+
+async function showPopular(){
+  const seq = ++searchSeq;
+  $('drop').innerHTML = '<div class="drop-none">Загружаем популярное…</div>';
+  $('drop').classList.add('open');
+  try{
+    const data = await tmdb('/movie/popular', { page: '1' });
+    if(seq !== searchSeq) return;
+    renderDrop((data.results || []).map(mapMovie), 'Популярное сейчас');
+  }catch(err){
+    $('drop').classList.remove('open');
+    handleApiError(err);
+  }
+}
+
+async function pickById(id){
+  if(chosen.length>=3){ toast('Все три кадра заняты — освободите один из слотов'); return; }
+  if(chosen.some(x=>x.id===id)){ toast('Этот фильм уже выбран'); return; }
+  $('q').value=''; $('drop').classList.remove('open');
+
+  const preview = lastDropList.find(x=>x.id===id);
+  if(preview){ chosen.push(preview); renderSlots(); }
+
+  try{
+    const full = await fetchFullMovie(id);
+    const idx = chosen.findIndex(x=>x.id===id);
+    if(idx !== -1){ chosen[idx] = full; renderSlots(); }
+    else if(chosen.length < 3){ chosen.push(full); renderSlots(); }
+  }catch(err){
+    handleApiError(err);
+  }
+}
+
+$('q').addEventListener('input', e=>{
+  clearTimeout(searchTimer);
+  const val = e.target.value;
+  searchTimer = setTimeout(()=>doSearch(val), 350);
+});
+$('q').addEventListener('focus', e=>{ if(!e.target.value) showPopular(); });
+$('q').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){
+    const first=$('drop').querySelector('.drop-item');
+    if(first) pickById(Number(first.dataset.id));
+  }
+  if(e.key==='Escape') $('drop').classList.remove('open');
+});
+document.addEventListener('click', e=>{
+  if(!e.target.closest('.search-wrap')) $('drop').classList.remove('open');
+});
+$('drop').addEventListener('click', e=>{
+  const it = e.target.closest('.drop-item'); if(!it) return;
+  pickById(Number(it.dataset.id));
+});
+
+$('slots').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-act]');
+  if(btn && btn.dataset.act==='remove'){
+    chosen.splice(+btn.dataset.i,1); renderSlots();
+    if($('resBody').dataset.ready) updateGo();
+    return;
+  }
+  if(e.target.closest('.slot.empty')){ $('q').focus(); showPopular(); }
+});
+$('slots').addEventListener('keydown', e=>{
+  if((e.key==='Enter'||e.key===' ') && e.target.matches('.slot.empty')){ e.preventDefault(); $('q').focus(); showPopular(); }
+});
+
+$('goBtn').addEventListener('click', async ()=>{
+  if(chosen.length<3) return;
+  offset = 0;
+  renderLoading();
+  $('results').scrollIntoView({behavior:'smooth', block:'start'});
+  try{
+    currentRecs = await buildRecommendations(chosen);
+    await renderResults();
+  }catch(err){
+    handleApiError(err);
+    $('resBody').innerHTML = `<div class="res-empty"><p>Не удалось загрузить рекомендации. Проверьте API-ключ и соединение.</p></div>`;
+  }
+});
+
+$('resetBtn').addEventListener('click', ()=>{
+  chosen.length=0; currentRecs=[]; offset=0;
+  delete $('resBody').dataset.ready;
+  renderSlots();
+  $('resBody').innerHTML = `<div class="res-empty">
+    <div class="frames"><span></span><span></span><span></span></div>
+    <p>Плёнка отмотана к началу. Выберите три фильма — и соберём новую подборку.</p></div>`;
+  toast('Плёнка отмотана к началу');
+});
+
+function renderLoading(){
+  const cells = Array.from({length:10},(_,i)=>
+    `<div class="strip-cell${i%3===1?' half':''}"><i></i></div>`).join('');
+  $('resBody').innerHTML =
+    `<div class="strip"><div class="strip-inner">${cells}${cells}</div></div>
+     <div class="strip-note"><span class="blink"></span>Проекция — подбираем кадры в базе TMDB</div>`;
+}
+
+async function renderResults(){
+  if(!currentRecs.length){
+    $('resBody').innerHTML = `<div class="res-empty"><p>По этим фильмам не нашлось совпадений — попробуйте заменить один из них.</p></div>`;
+    return;
+  }
+  if(offset >= currentRecs.length){ toast('Варианты закончились — замените один из фильмов'); return; }
+  const win = currentRecs.slice(offset, offset+6);
+
+  await Promise.all(win.map(async item=>{
+    if(!item.f.d || !item.f.c){
+      try{
+        const full = await fetchFullMovie(item.f.id);
+        if(!item.f.d) item.f.d = full.d;
+        if(!item.f.c) item.f.c = full.c;
+        if(!item.f.overview) item.f.overview = full.overview;
+      }catch(e){}
+    }
+  }));
+
+  const reel = String(offset===0?1:offset+1).padStart(3,'0');
+  const main = win[0], rows = win.slice(1);
+  const metaMain = [main.f.y || '—', main.f.d, main.f.c, main.f.g.join(', ')].filter(Boolean).join(' · ');
+
+  const tgButtonHtml = tg
+    ? `<button class="tg-send-btn" id="sendTgBtn" type="button">✨ Отправить подборку в Telegram (AI-разбор + таблица)</button>`
+    : '';
+
+  const html = `
+   <div class="res-head">
+     <span class="t">Плёнка ${reel} · по вашим трём кадрам</span>
+     <span class="m">${win.length} ${plural(win.length,['кадр','кадра','кадров']).toUpperCase()}</span>
+   </div>
+   ${tgButtonHtml}
+   <article class="rec-main fade" style="--d:.05s; margin-top:20px;">
+     <div class="rec-poster">${coverHTML(main.f, true)}</div>
+     <div>
+       <div class="kicker">Кадр ${String(offset+1).padStart(2,'0')} — главная рекомендация</div>
+       <h2 class="rec-title">${main.f.t}</h2>
+       <div class="rec-meta">${metaMain}</div>
+       ${main.f.overview ? `<p class="rec-desc">${main.f.overview}</p>` : ''}
+       <div class="match">
+         <div class="pct-big">${main.pct}<small>%</small></div>
+         <div class="match-bar"><div class="match-track"><i style="width:${main.pct}%"></i></div>
+         <div class="match-l">совпадение с вашим вкусом</div></div>
+       </div>
+       <ul class="reasons">${main.reasons.map(r=>`<li>${r.t}</li>`).join('')}</ul>
+     </div>
+   </article>
+   ${rows.map((r,i)=>{
+     const metaRow = [r.f.y || '—', r.f.d, r.f.g.slice(0,2).join(', ')].filter(Boolean).join(' · ');
+     return `<div class="rec-row fade" style="--d:${(0.12+i*0.08).toFixed(2)}s">
+       <div class="row-num">${String(offset+2+i).padStart(2,'0')}</div>
+       <div class="row-cover">${coverHTML(r.f)}</div>
+       <div>
+         <div class="row-t">${r.f.t}</div>
+         <div class="row-m">${metaRow}</div>
+         <div class="row-r"><b>${r.pct}%</b> — ${r.reasons.slice(0,2).map(x=>x.t).join(' · ').toLowerCase()}</div>
+       </div>
+       <div class="row-pct">${r.pct}<small>%</small></div>
+     </div>`;
+   }).join('')}
+   ${offset+6 < currentRecs.length ? `<div class="pager fade" style="--d:.5s">
+     <button class="ghost" id="moreBtn">Показать другие кадры
+       <svg viewBox="0 0 14 10" width="13" height="9"><path d="M1 5h11M8 1l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+     </button></div>` : ''}`;
+
+  const body = $('resBody');
+  body.dataset.ready = '1';
+  body.innerHTML = html;
+  body.classList.remove('ready'); void body.offsetWidth; body.classList.add('ready');
+  const mb = $('moreBtn');
+  if(mb) mb.addEventListener('click', ()=>{ offset+=6; renderResults(); });
+  const sb = $('sendTgBtn');
+  if(sb) sb.addEventListener('click', sendSelectionToTelegram);
+  updateGo();
+}
+
+updateKeyStatus();
+renderSlots();
+</script>
+</body>
+</html>
