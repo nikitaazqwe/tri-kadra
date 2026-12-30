@@ -508,8 +508,11 @@ async function buildRecommendations(chosen){
   const chosenMoods = new Set(chosen.flatMap(f=>f.moods));
   const yrs = chosen.map(f=>f.y).filter(Boolean);
 
-  const topGenreScore = Object.values(prof).sort((a,b)=>b-a).slice(0, 3)
-    .reduce((sum, cnt)=>sum + GENRE_WEIGHT[Math.min(cnt, 3)], 0);
+  const topGenreScore = Math.max(
+    Object.values(prof).sort((a,b)=>b-a).slice(0, 3)
+      .reduce((sum, cnt)=>sum + GENRE_WEIGHT[Math.min(cnt, 3)], 0),
+    10.5
+  );
   const theoMax = topGenreScore + 2.5 + 2.0 + 1.0 + 0.9 + 0.6 + 0.5;
 
   const list = [...pool.values()].map(f=>{
